@@ -1,0 +1,6 @@
+{
+  "name": "Kitty Tiptoe",
+  "description": "Guide a cute cat across a fragile wooden bridge over a freezing icy river through 50 intense levels of wind, quakes, blizzards, and traps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

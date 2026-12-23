@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#092036" />
+  <link rel="icon" href="data:," />
+  <title>Kitty Tiptoe: Bridge Balance</title>
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="game-stage">
+      <canvas id="game-canvas" aria-label="Kitty Tiptoe Bridge Balance Game Canvas"></canvas>
+
+      <!-- IN-GAME HUD (visible while playing/paused) -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-left">
+          <button id="btn-hud-menu" class="icon-btn" type="button" title="Levels &amp; Menu" aria-label="Open Menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+          <div class="hud-pill level-pill">
+            <span id="hud-level-badge" class="pill-tag">LV 1</span>
+            <span id="hud-level-name" class="pill-main">First Pawsteps</span>
+          </div>
+          <div class="hud-pill progress-pill">
+            <div class="progress-bar-track">
+              <div id="hud-progress-fill" class="progress-bar-fill"></div>
+            </div>
+            <span id="hud-progress-pct" class="pill-sub">0%</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-hazard-banner" class="hazard-banner hidden">
+            <span id="hud-hazard-icon">💨</span>
+            <span id="hud-hazard-text">CROSSWIND</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill stat-pill">
+            <span class="stat-icon">🐟</span>
+            <span id="hud-fish">0/3</span>
+          </div>
+          <div class="hud-pill stat-pill">
+            <span class="stat-icon">★</span>
+            <span id="hud-score">0</span>
+          </div>
+          <button id="btn-hud-mute" class="icon-btn" type="button" title="Mute / Unmute (M)" aria-label="Toggle Sound">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="btn-hud-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTTOM TIP & CONTROL HINT BAR -->
+      <div id="hud-bottom" class="hud-bottom hidden">
+        <div id="hud-tip-pill" class="tip-pill">Drag with mouse/touch or use Arrow / WASD keys</div>
+        <div id="hud-controls-chip" class="controls-chip">WASD / Arrows • Space: Step • Shift: Brace • Mouse Drag</div>
+      </div>
+
+      <!-- TITLE / MAIN MENU OVERLAY -->
+      <div id="screen-menu" class="overlay-screen">
+        <div class="menu-card">
+          <div class="brand-header">
+            <div class="brand-badge">50 ARCTIC LEVELS</div>
+            <h1 class="brand-title">KITTY TIPTOE</h1>
+            <p class="brand-subtitle">BRIDGE BALANCE</p>
+          </div>
+
+          <div class="profile-strip">
+            <div class="profile-name-box">
+              <label for="input-username" class="mini-label">PLAYER</label>
+              <input id="input-username" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="Whiskers" aria-label="Player Name" />
+            </div>
+            <div class="profile-stats">
+              <div class="p-stat">
+                <span class="p-val" id="menu-stars">0/150</span>
+                <span class="p-lbl">STARS</span>
+              </div>
+              <div class="p-stat">
+                <span class="p-val" id="menu-best">0</span>
+                <span class="p-lbl">TOTAL SCORE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kitty Coat Selector -->
+          <div class="skin-strip" id="skin-selector" role="radiogroup" aria-label="Choose Kitty Coat"></div>
+
+          <div class="menu-actions">
+            <button id="btn-play" class="btn-primary btn-play-hero" type="button">
+              <span class="btn-play-icon">▶</span>
+              <span id="btn-play-label">PLAY LEVEL 1</span>
+            </button>
+            <div class="menu-secondary-row">
+              <button id="btn-open-levels" class="btn-secondary" type="button">🗺️ 50 LEVELS</button>
+              <button id="btn-menu-mute" class="btn-secondary" type="button">🔊 SOUND: ON</button>
+            </div>
+          </div>
+
+          <div class="controls-legend">
+            <span><strong>Desktop:</strong> Click &amp; Drag Mouse or Arrow / WASD + Shift (Brace)</span>
+            <span><strong>Mobile:</strong> Drag Finger (auto +55px visibility offset)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 50-LEVEL SELECTOR OVERLAY -->
+      <div id="screen-levels" class="overlay-screen hidden">
+        <div class="levels-modal">
+          <div class="modal-header">
+            <div>
+              <h2>SELECT BRIDGE</h2>
+              <p id="levels-summary-sub" class="modal-sub">5 Chapters • 50 Progressive Levels</p>
+            </div>
+            <button id="btn-close-levels" class="icon-btn" type="button" aria-label="Close Level Select">✕</button>
+          </div>
+
+          <div id="chapter-tabs" class="chapter-tabs"></div>
+          <div id="chapter-banner" class="chapter-banner"></div>
+          <div id="levels-grid" class="levels-grid"></div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="screen-pause" class="overlay-screen hidden">
+        <div class="dialog-card">
+          <h2 class="dialog-title">PAUSED</h2>
+          <p id="pause-level-info" class="dialog-sub">Level 1 — First Pawsteps</p>
+          <div class="dialog-actions">
+            <button id="btn-resume" class="btn-primary" type="button">▶ RESUME</button>
+            <button id="btn-pause-restart" class="btn-secondary" type="button">↻ RESTART LEVEL</button>
+            <button id="btn-pause-levels" class="btn-secondary" type="button">🗺️ LEVEL SELECT</button>
+            <button id="btn-pause-menu" class="btn-ghost" type="button">🏠 MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FALLEN / SPLASH OVERLAY (Clean Free Revive — Zero Ads) -->
+      <div id="screen-gameover" class="overlay-screen hidden">
+        <div class="dialog-card splash-card">
+          <div class="dialog-emoji">💦😿</div>
+          <h2 id="gameover-title" class="dialog-title">BRRR! ICY SPLASH!</h2>
+          <p id="gameover-reason" class="dialog-sub">Kitty slipped off the wooden plank into the river.</p>
+
+          <div class="result-stats">
+            <div class="r-stat">
+              <span class="r-lbl">PROGRESS</span>
+              <span id="go-progress" class="r-val">42%</span>
+            </div>
+            <div class="r-stat">
+              <span class="r-lbl">SCORE</span>
+              <span id="go-score" class="r-val">320</span>
+            </div>
+          </div>
+
+          <div class="dialog-actions">
+            <button id="btn-free-revive" class="btn-revive hidden" type="button">
+              🐾 NINE-LIVES REVIVE (FREE)
+            </button>
+            <button id="btn-retry" class="btn-primary" type="button">↻ TRY AGAIN (R)</button>
+            <button id="btn-go-levels" class="btn-secondary" type="button">🗺️ LEVELS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VICTORY OVERLAY -->
+      <div id="screen-victory" class="overlay-screen hidden">
+        <div class="dialog-card victory-card">
+          <div class="victory-stars" id="victory-stars" aria-label="Stars Earned">
+            <span class="v-star">★</span>
+            <span class="v-star">★</span>
+            <span class="v-star">★</span>
+          </div>
+          <h2 id="victory-title" class="dialog-title">SAFE AT THE CABIN!</h2>
+          <p id="victory-sub" class="dialog-sub">Level 1 Complete</p>
+
+          <div class="result-stats three-col">
+            <div class="r-stat">
+              <span class="r-lbl">SCORE</span>
+              <span id="vic-score" class="r-val">1240</span>
+            </div>
+            <div class="r-stat">
+              <span class="r-lbl">FISH</span>
+              <span id="vic-fish" class="r-val">3/3</span>
+            </div>
+            <div class="r-stat">
+              <span class="r-lbl">TIME</span>
+              <span id="vic-time" class="r-val">14.2s</span>
+            </div>
+          </div>
+
+          <div id="vic-new-best" class="new-best-badge hidden">🏆 NEW PERSONAL BEST!</div>
+
+          <div class="dialog-actions">
+            <button id="btn-next-level" class="btn-primary" type="button">NEXT BRIDGE ▶</button>
+            <div class="dialog-row">
+              <button id="btn-vic-replay" class="btn-secondary" type="button">↻ REPLAY</button>
+              <button id="btn-vic-levels" class="btn-secondary" type="button">🗺️ LEVELS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Strictly relative asset paths for CrazyGames / subfolder iframe compatibility -->
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/audio.js"></script>
+  <script src="./assets/js/levels.js"></script>
+  <script src="./assets/js/renderer.js"></script>
+  <script src="./assets/js/game.js"></script>
+</body>
+</html>
